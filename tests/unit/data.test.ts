@@ -35,3 +35,17 @@ describe('bundled Quran data', () => {
 describe('surah search', () => {
   it.each([['ikhlas', 112], ['Fatiha', 1], ['yasin', 36], ['الناس', 114], ['kahf', 18], ['elephant', 105], ['67', 67]])('finds %s', (q, n) => expect(searchSurahs(q).map((s) => s.n)).toContain(n));
 });
+describe('reading help and word timings', () => {
+  it('shows a transliteration only where it matches the Arabic sound by sound', async () => {
+    const { arabicTokens, latinTokens, mismatch } = await import('../../scripts/check-transliteration.mjs'), withheld = new Set<string>(JSON.parse(readFileSync('scripts/sources/transliteration-withheld.json', 'utf8')));
+    let shown = 0;
+    for (const s of all) for (const a of s.ayahs) { expect(!a.t, `${s.n}:${a.n}`).toBe(withheld.has(`${s.n}:${a.n}`)); if (a.t) { shown++; expect(mismatch(arabicTokens(a.w), latinTokens(a.t)), `${s.n}:${a.n} ${a.t}`).toBe(0); } }
+    expect(shown).toBe(5529);
+    // The checker itself: these published lines are wrong and must be caught.
+    const ar = (n: number, k: number) => arabicTokens(all[n - 1]!.ayahs[k - 1]!.w);
+    for (const [n, k, t] of [[1, 5, "Iyyaaka na'budu wa lyyaaka nasta'een"], [20, 8, "Allaahu laaa ilasha illaa Huwa lahul Asmaaa'ul Husnaa"], [37, 60, "Inna haazaa falya'ma lil'aamiloon"], [112, 1, 'Qul huwal laahu ahal']] as const) expect(mismatch(ar(n, k), latinTokens(t)), t).toBeGreaterThan(0);
+  });
+  it('times words in order, one for each printed word', () => {
+    for (const s of all) { const t = JSON.parse(readFileSync(`public/data/timing/alafasy/${pad3(s.n)}.json`, 'utf8')) as Record<string, [number, number][]>; for (const a of s.ayahs) { const w = t[a.n]; if (w) { expect(w.length, `${s.n}:${a.n}`).toBe(a.w.length); expect(w.every(([x, y], i) => y > x && (!i || x >= w[i - 1]![0]))).toBe(true); } } }
+  });
+});

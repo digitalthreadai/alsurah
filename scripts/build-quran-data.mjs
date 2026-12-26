@@ -23,6 +23,8 @@ const yusufali = read('_faha1999_al-quran-database/package/src/data/ayah-edition
 const names = read('quran-json/package/dist/quran_en.json'); // surah names only; its ayah text is not used
 const translitFile = path.resolve('scripts/sources/en.transliteration.json');
 const translit = fs.existsSync(translitFile) ? JSON.parse(fs.readFileSync(translitFile, 'utf8')) : null;
+// Ayahs whose published transliteration disagrees with the Arabic. See check-transliteration.mjs.
+const withheld = new Set(JSON.parse(fs.readFileSync(path.resolve('scripts/sources/transliteration-withheld.json'), 'utf8')));
 
 must(mushaf.surahs.length === 114, '114 surahs');
 must(mushaf.ayah_starts.length === 6236, '6236 ayahs');
@@ -60,7 +62,7 @@ for (const s of mushaf.surahs) {
     for (let p = start; p < end; p++) { words.push(printed(p)); imlai.push(mushaf.rasm_imlai[p]); }
     ayahs.push({
       n, w: words, i: imlai,
-      e: sahih[i].data, y: yusufali[i].data, ...(translit ? { t: translit[i].data } : {}),
+      e: sahih[i].data, y: yusufali[i].data, ...(translit && !withheld.has(`${s.number}:${n}`) ? { t: translit[i].data } : {}),
       p: locate(mushaf.page_starts, start), j: locate(mushaf.juz_starts, start),
       ...((marksAt.has(end - 1) && marksAt.get(end - 1).some((m) => m.kind === 'sajdah')) ? { sajdah: true } : {}),
     });
