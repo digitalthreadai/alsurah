@@ -24,7 +24,7 @@ export default function Start() {
   const panels = [
     <form key="who" className="grid gap-8" onSubmit={(e) => { e.preventDefault(); if (name.trim()) setStep(1); }}>
       <div className="grid justify-items-center gap-6"><motion.div key={glaze} initial={{ rotate: -20, scale: 0.85 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 220, damping: 14 }}><StarTile glaze={glaze} size={116}>{[...name.trim()][0]?.toUpperCase() ?? ''}</StarTile></motion.div>
-        <div role="radiogroup" aria-label="Colour" className="flex flex-wrap justify-center gap-2">{GLAZES.map((g) => <button key={g} type="button" role="radio" aria-checked={g === glaze} aria-label={g} onClick={() => setGlaze(g)} className="grid h-12 w-12 place-items-center rounded-full" style={{ background: `var(--g-${g})`, color: g === 'saffron' ? '#10253c' : '#fff' }}>{g === glaze && <Check strokeWidth={3} />}</button>)}</div></div>
+        <div role="radiogroup" aria-label="Color" className="flex flex-wrap justify-center gap-2">{GLAZES.map((g) => <button key={g} type="button" role="radio" aria-checked={g === glaze} aria-label={g} onClick={() => setGlaze(g)} className="grid h-12 w-12 place-items-center rounded-full" style={{ background: `var(--g-${g})`, color: g === 'saffron' ? '#10253c' : '#fff' }}>{g === glaze && <Check strokeWidth={3} />}</button>)}</div></div>
       <div><label className="label text-center !text-xl" htmlFor="name">What’s your name?</label><input id="name" className="field !min-h-14 text-center text-xl" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} autoComplete="off" autoFocus required /></div>
       <button className="btn btn-main !min-h-14 text-lg" disabled={!name.trim()}>Next<ArrowRight /></button>
     </form>,

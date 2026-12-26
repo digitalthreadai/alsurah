@@ -59,7 +59,7 @@ function MemoryCurve() {
   const hits = [60, 130, 240, 410], g = ['#ff7f82', '#f3b226', '#35c9c3', '#8fb1ff'];
   const seg = hits.map((x, i) => { const end = hits[i + 1] ?? 620, drop = [96, 74, 50, 26][i]!; return `M${x} 40C${x + (end - x) * 0.3} ${40 + drop * 0.75} ${x + (end - x) * 0.6} ${40 + drop} ${end} ${40 + drop}`; });
   return (
-    <svg viewBox="0 0 640 170" className="w-full" role="img" aria-label="Each revision makes the memory last longer">
+    <svg viewBox="0 0 640 170" className="w-full" role="img" aria-label="Each review makes the memory last longer">
       {seg.map((d, i) => <motion.path key={d} d={d} fill="none" stroke={g[i]} strokeWidth="5" strokeLinecap="round" initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.7, delay: i * 0.55 }} />)}
       {hits.map((x, i) => <motion.g key={x} initial={{ opacity: 0, scale: 0 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true, margin: '-80px' }} transition={{ delay: i * 0.55, type: 'spring', stiffness: 260, damping: 16 }} style={{ transformOrigin: `${x}px 40px` }}><g transform={`translate(${x} 40) scale(.36)`}><path d={STAR} fill={g[i]} /></g></motion.g>)}
     </svg>
@@ -90,7 +90,7 @@ export default function Landing() {
       <main>
         <section className="mx-auto max-w-6xl px-5 pb-8 pt-8 sm:pt-14">
           <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-            <div><h1 className="text-[clamp(2.7rem,7.4vw,5.6rem)] font-semibold leading-[1] tracking-[-.045em]">Learn a surah.<br /><span className="text-[var(--g-cobalt)]">Light up a tile.</span></h1><p className="mt-5 text-lg text-soft sm:text-xl">Quran memorisation for children and their teachers.</p></div>
+            <div><h1 className="text-[clamp(2.7rem,7.4vw,5.6rem)] font-semibold leading-[1] tracking-[-.045em]">Learn a surah.<br /><span className="text-[var(--g-cobalt)]">Light up a tile.</span></h1><p className="mt-5 text-lg text-soft sm:text-xl">Quran memorization for children and their teachers.</p></div>
             <div className="flex flex-wrap gap-3"><Link to={go} className="btn btn-main !min-h-14 px-7 text-lg">{profile ? 'Keep learning' : 'Start learning'}<ArrowRight size={20} /></Link><Link to="/class" className="btn btn-line !min-h-14 px-6 text-lg"><UsersRound size={20} />{hasClass ? 'My class' : 'Teachers'}</Link></div>
           </div>
         </section>
@@ -103,7 +103,7 @@ export default function Landing() {
           <ol className="mt-9 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">{steps(demo).map(({ icon: Icon, name, scene }, i) => <motion.li key={name} initial={{ opacity: 0, y: 22 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ delay: i * 0.1, duration: 0.45 }} className="slab overflow-hidden"><div className="grid h-36 place-items-center bg-accent-wash/60">{scene}</div><h3 className="flex items-center gap-2.5 px-5 py-4 text-lg"><Icon size={22} className="text-accent" />{name}</h3></motion.li>)}</ol>
           <div className="mx-auto mt-14 max-w-2xl"><TryIt /></div>
         </section>
-        <section className="bg-[#10253c] text-white"><div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-20 lg:grid-cols-2"><h2 className="text-3xl sm:text-5xl">Smart revision, before it fades</h2><MemoryCurve /></div></section>
+        <section className="bg-[#10253c] text-white"><div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-20 lg:grid-cols-2"><h2 className="text-3xl sm:text-5xl">Smart review, before it fades</h2><MemoryCurve /></div></section>
         <section id="schools" className="mx-auto max-w-6xl px-5 py-20 lg:py-24">
           <div className="flex flex-wrap items-end justify-between gap-5"><h2 className="text-3xl sm:text-5xl">For weekend Quran schools</h2><Link to="/class" className="btn btn-main">{hasClass ? 'Open my class' : 'Set up a class'}<ArrowRight size={20} /></Link></div>
           <SchoolVisuals />

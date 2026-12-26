@@ -23,7 +23,7 @@ export function Mosaic({ wide, state, onPick, onPeek, names, fromEnd = false, an
       </defs>
       {tiles.map((t) => {
         const { fill, faded } = state(t.n), d = t.star ? STAR : crossPath, s = surahMeta(t.n), done = fill >= 1;
-        const status = done ? (faded ? 'needs revising' : 'memorised') : fill > 0 ? 'being learned' : 'not started';
+        const status = done ? (faded ? 'needs review' : 'memorized') : fill > 0 ? 'being learned' : 'not started';
         const light = done && !faded && t.glaze !== 'saffron';
         return (
           <g key={t.n} transform={`translate(${t.x} ${t.y})`}>

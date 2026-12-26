@@ -42,7 +42,7 @@ export function loadCoach(): Promise<Tilawa> {
 const micMessage = (e: unknown) => {
   const reason = (e as { reason?: string }).reason ?? (e as Error).name;
   if (reason === 'denied' || reason === 'NotAllowedError') return 'The microphone is blocked. Ask a grown-up to allow it in the browser settings, then try again.';
-  return 'No microphone was found. You can still practise by reciting to someone.';
+  return 'No microphone was found. You can still practice by reciting to someone.';
 };
 
 export async function startCoach(surah: number, from: number, to: number, lastAyahWords: number): Promise<boolean> {

@@ -6,7 +6,7 @@ import { searchSurahs, SURAHS } from '@/lib/quran';
 import { learnedAyahs, surahStatus, type SurahStatus } from '@/lib/plan';
 import { GlazeTile } from '@/components/visual';
 
-const FILTERS: { id: SurahStatus | 'all'; label: string; icon: typeof Check }[] = [{ id: 'all', label: 'All', icon: ListOrdered }, { id: 'learning', label: 'Learning', icon: Hourglass }, { id: 'memorised', label: 'Known', icon: Check }, { id: 'fading', label: 'Revise', icon: RefreshCw }, { id: 'new', label: 'New', icon: CircleDashed }];
+const FILTERS: { id: SurahStatus | 'all'; label: string; icon: typeof Check }[] = [{ id: 'all', label: 'All', icon: ListOrdered }, { id: 'learning', label: 'Learning', icon: Hourglass }, { id: 'memorised', label: 'Known', icon: Check }, { id: 'fading', label: 'Review', icon: RefreshCw }, { id: 'new', label: 'New', icon: CircleDashed }];
 const SORTS = [{ id: 'order', label: 'Mushaf order', icon: ListOrdered }, { id: 'reverse', label: 'From An-Nas', icon: Undo2 }, { id: 'short', label: 'Shortest first', icon: ArrowUpNarrowWide }] as const;
 export default function Surahs() {
   const p = useProfile()!, [q, setQ] = useState(''), [filter, setFilter] = useState<SurahStatus | 'all'>('all'), [sort, setSort] = useState<(typeof SORTS)[number]['id']>(p.route === 'end' ? 'reverse' : p.route === 'short' ? 'short' : 'order');
@@ -19,7 +19,7 @@ export default function Surahs() {
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" role="group" aria-label="Show">{FILTERS.map(({ id, label, icon: Icon }) => <button key={id} aria-pressed={filter === id} className="chip" onClick={() => setFilter(id)}><Icon size={16} />{label}</button>)}</div>
       {list.length === 0 && <div className="grid justify-items-center gap-3 py-16 text-soft"><Search size={40} /><p>No surahs here</p><button className="btn btn-soft" onClick={() => { setQ(''); setFilter('all'); }}>Show all</button></div>}
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{list.map((s) => { const done = learnedAyahs(p, s.n), st = surahStatus(p, s.n); return (
-        <li key={s.n}><Link to={`/surah/${s.n}`} className="slab flex items-center gap-4 p-3.5 transition-transform hover:-translate-y-0.5 active:scale-[.98]"><GlazeTile n={s.n} size={58} to={done / s.ayahs} from={done / s.ayahs} /><span className="min-w-0 flex-1"><b className="block truncate text-lg font-semibold">{s.en}</b><span className="flex items-center gap-1.5 text-sm text-soft">{st === 'fading' ? <><RefreshCw size={14} className="text-warn" /><span className="text-warn">Time to revise</span></> : st === 'learning' ? `${done} of ${s.ayahs}` : `${s.ayahs} ayahs`}</span></span><span className="arabic-name text-xl">{s.ar}</span></Link></li>); })}</ul>
+        <li key={s.n}><Link to={`/surah/${s.n}`} className="slab flex items-center gap-4 p-3.5 transition-transform hover:-translate-y-0.5 active:scale-[.98]"><GlazeTile n={s.n} size={58} to={done / s.ayahs} from={done / s.ayahs} /><span className="min-w-0 flex-1"><b className="block truncate text-lg font-semibold">{s.en}</b><span className="flex items-center gap-1.5 text-sm text-soft">{st === 'fading' ? <><RefreshCw size={14} className="text-warn" /><span className="text-warn">Time to review</span></> : st === 'learning' ? `${done} of ${s.ayahs}` : `${s.ayahs} ayahs`}</span></span><span className="arabic-name text-xl">{s.ar}</span></Link></li>); })}</ul>
     </div>
   );
 }

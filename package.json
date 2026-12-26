@@ -3,7 +3,7 @@
   "private": true,
   "version": "2.0.0",
   "type": "module",
-  "description": "Quran memorisation app for children, families and weekend Quran schools",
+  "description": "Quran memorization app for children, families and weekend Quran schools",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
