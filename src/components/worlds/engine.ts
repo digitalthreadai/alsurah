@@ -65,6 +65,8 @@ export class Engine {
   private plan!: Plan; private map!: Uint8Array; private weight!: Float32Array; private stateTex!: WebGLTexture; private spillTex!: WebGLTexture;
   private state = new Float32Array(115 * 2 * 4); private spill = new Uint8Array(LW * LH); private lights: Light[] = []; private raf = 0; private start = 0; private last = 0; private dead = false; private ready = false;
   private cam = { x: 0.5, y: 0.5, z: 1 }; private aim = { x: 0.5, y: 0.5, z: 1 }; private hold = { n: 0, k: 0 }; private moving = true;
+  // Without a graphics chip the processor draws every dot, which can leave no time for taps. Such devices get lighter pictures, further apart, and rest when nothing changes.
+  private perDot = 0; private lean = false; private gap = 28; private late = 0; private sharp = false; private timer = 0;
   constructor(private canvas: HTMLCanvasElement, private world: World, private shape: Shape, private still: boolean, private onLost: () => void) {
     const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' }); if (!gl) throw new Error('no webgl2'); this.gl = gl;
     canvas.addEventListener('webglcontextlost', this.lost);
@@ -86,8 +88,22 @@ export class Engine {
     this.stateTex = tex(4, 'state', gl.NEAREST, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 115, 2, 0, gl.RGBA, gl.FLOAT, this.state));
     gl.uniform2f(this.u('plate'), ids.width, ids.height); gl.uniform1f(this.u('rise'), world.rise ? 1 : 0); gl.uniform1f(this.u('glow'), world.glow); gl.uniform1f(this.u('gain'), world.gain); gl.uniform1f(this.u('motion'), this.still ? 0 : 1);
     const ink = [1, 3, 5].map((i) => parseInt(world.ink.slice(i, i + 2), 16) / 255); gl.uniform3f(this.u('ink'), ink[0]!, ink[1]!, ink[2]!);
-    this.weights(); this.lights = lights; this.ready = true; this.start = performance.now(); await wait(0); this.canvas.dataset.ready = 'true'; Object.assign(this.canvas, { hit: (x: number, y: number) => this.hit(x, y) }); document.addEventListener('visibilitychange', this.wake); this.wake();
+    this.weights(); this.measure(); this.lights = lights; this.ready = true; this.start = performance.now(); await wait(0); this.canvas.dataset.ready = 'true'; Object.assign(this.canvas, { hit: (x: number, y: number) => this.hit(x, y) }); document.addEventListener('visibilitychange', this.wake); this.wake();
   }
+  private dots() { const dpr = Math.min(devicePixelRatio || 1, 2.5); return this.canvas.clientWidth * this.canvas.clientHeight * dpr * dpr; }
+  /** Times a small test picture before the first real one, to learn what this device can manage. */
+  private measure() {
+    const { gl, canvas } = this, out = new Uint8Array(4); let size = 320;
+    const time = (n: number) => { const a = performance.now(); gl.viewport(0, 0, n, n); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, out); return performance.now() - a; };
+    // The quickest of three, so one hiccup does not make a good phone look slow. Quick devices get a bigger picture, which is easier to time.
+    const best = (n: number) => Math.min(time(n), time(n), time(n));
+    canvas.width = canvas.height = 960; gl.uniform2f(this.u('scale'), 1, 1); gl.uniform2f(this.u('centre'), 0.5, 0.5);
+    time(size); const waiting = best(4); let took = time(size); if (took < 8) took = best((size = 960)); this.perDot = Math.max(0, took - waiting) / size ** 2; if (this.perDot * this.dots() > 24) this.ease();
+  }
+  private ease() { this.lean = true; this.gap = Math.min(400, Math.max(28, 3 * this.perDot * this.dots() * this.detail(14) ** 2)); this.gl.uniform1f(this.u('motion'), 0); }
+  /** How finely to draw so one picture takes about this many milliseconds. */
+  private detail(ms: number) { return this.lean ? Math.min(1, Math.max(0.6 / Math.min(devicePixelRatio || 1, 2.5), Math.sqrt(ms / Math.max(0.001, this.perDot * this.dots())))) : 1; }
+  private next() { if (this.lean) this.timer = window.setTimeout(() => { this.raf = requestAnimationFrame(this.frame); }, this.gap); else this.raf = requestAnimationFrame(this.frame); }
   private u(n: string) { if (!this.loc.has(n)) this.loc.set(n, this.gl.getUniformLocation(this.prog, n)); return this.loc.get(n)!; }
   /** How much each surah lights each spot on the walls and the water. */
   private weights() {
@@ -117,13 +133,15 @@ export class Engine {
     const { width: W, height: H } = this.plan, screen = this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight), plate = W / H, safeX = this.shape === 'tall' ? 0.92 : 0.9, safeY = 0.88;
     let sx = 1, sy = 1; if (screen < plate) sx = screen / plate; else sy = plate / screen; const grow = Math.max(1, safeX / sx, safeY / sy); return { sx: (sx * grow) / this.cam.z, sy: (sy * grow) / this.cam.z };
   }
-  private wake = () => { if (!this.raf && !this.dead && this.ready && !document.hidden) { this.last = performance.now(); this.raf = requestAnimationFrame(this.frame); } };
+  private wake = () => { this.sharp = false; if (!this.raf && !this.timer && !this.dead && this.ready && !document.hidden) { this.last = performance.now(); this.raf = requestAnimationFrame(this.frame); } };
   private frame = (now: number) => {
-    this.raf = 0; if (this.dead) return; const { gl, plan } = this, dt = Math.min(0.05, (now - this.last) / 1000), t = (now - this.start) / 1000;
+    this.raf = this.timer = 0; if (this.dead) return; const { gl, plan } = this, passed = now - this.last, dt = Math.min(this.lean ? 0.25 : 0.05, passed / 1000), t = (now - this.start) / 1000;
     // Thirty pictures a second is plenty for lamplight, and kinder to a phone battery.
     if (dt < 0.028 && !this.still) { this.raf = requestAnimationFrame(this.frame); return; } this.last = now;
+    // If pictures keep arriving late, the device is busier than the test picture suggested.
+    this.late = passed > this.gap * 2 + 40 ? this.late + 1 : 0; if (this.late > 5 && !this.still) { this.late = 0; if (this.lean) this.gap = Math.min(400, this.gap * 1.5); else { this.perDot = Math.max(this.perDot, passed / 2 / this.dots()); this.ease(); } }
     const k = this.still ? 1 : 1 - Math.exp(-dt * 4.2), c = this.cam, g = this.aim; c.x += (g.x - c.x) * k; c.y += (g.y - c.y) * k; c.z += (g.z - c.z) * k; this.hold.k += ((this.picked ? 1 : 0) - this.hold.k) * k;
-    const dpr = Math.min(devicePixelRatio || 1, 2.5), w = Math.round(this.canvas.clientWidth * dpr), h = Math.round(this.canvas.clientHeight * dpr); if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; } gl.viewport(0, 0, w, h);
+    const dpr = Math.min(devicePixelRatio || 1, 2.5) * this.detail(this.sharp ? 120 : 14), w = Math.round(this.canvas.clientWidth * dpr), h = Math.round(this.canvas.clientHeight * dpr); if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; } gl.viewport(0, 0, w, h);
     // Learned surahs light one after another when the page opens, and the newest come last.
     const settle = this.still ? 99 : t, news = this.lights.flatMap((l, n) => (l?.isNew ? [n] : [])), ease = this.still ? 1 : 1 - Math.exp(-dt * 5);
     if (this.moving || settle < 3.4 + news.length * 1.1) {
@@ -133,12 +151,14 @@ export class Engine {
       for (let p = 0; p < LW * LH; p++) { let sum = 0; const o = p * 115; for (let n = 1; n <= 114; n++) sum += this.weight[o + n]! * this.state[n * 4]! * this.state[n * 4 + 1]!; this.spill[p] = Math.min(255, sum * 255); }
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.spillTex); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, LW, LH, gl.RED, gl.UNSIGNED_BYTE, this.spill); 
     }
-    const { sx, sy } = this.view(), sway = this.still ? 0 : 1 / c.z; gl.uniform2f(this.u('scale'), sx, sy); gl.uniform2f(this.u('centre'), c.x + sway * 0.004 * Math.sin(t * 0.21), c.y + sway * 0.003 * Math.sin(t * 0.17)); gl.uniform1f(this.u('time'), t % 3600);
+    const { sx, sy } = this.view(), sway = this.still || this.lean ? 0 : 1 / c.z; gl.uniform2f(this.u('scale'), sx, sy); gl.uniform2f(this.u('centre'), c.x + sway * 0.004 * Math.sin(t * 0.21), c.y + sway * 0.003 * Math.sin(t * 0.17)); gl.uniform1f(this.u('time'), t % 3600);
     const s = this.hold.n ? plan.spots[this.hold.n]! : [0.5, 0.5, 0.1, 0.1]; gl.uniform3f(this.u('pick'), s[0]!, s[1]!, this.hold.n ? this.hold.k : 0); gl.uniform2f(this.u('pickR'), s[2]!, s[3]!);
     const glow = new Float32Array(12); news.slice(0, 3).forEach((n, i) => { const x = (settle - 2 - i * 1.1) / 2.6, q = plan.spots[n]!; glow.set([q[0], q[1], x > 0 && x < 1 ? Math.sin(Math.PI * Math.sqrt(x)) : 0, Math.max(q[2] * (plan.width / plan.height), 0.02)], i * 4); }); gl.uniform4fv(this.u('fresh'), glow);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (!this.still) this.raf = requestAnimationFrame(this.frame);
+    if (this.still) return;
+    const busy = this.moving || settle < 3.4 + news.length * 1.1 + (news.length ? 2.6 : 0) || Math.abs(g.x - c.x) + Math.abs(g.y - c.y) + Math.abs(g.z - c.z) > 0.002 || Math.abs((this.picked ? 1 : 0) - this.hold.k) > 0.01;
+    if (!this.lean || busy) this.next(); else if (!this.sharp) { this.sharp = true; this.next(); } // One last, sharper picture, then rest.
   };
   redraw() { this.wake(); }
-  stop() { this.dead = true; cancelAnimationFrame(this.raf); document.removeEventListener('visibilitychange', this.wake); this.canvas.removeEventListener('webglcontextlost', this.lost); this.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
+  stop() { this.dead = true; cancelAnimationFrame(this.raf); clearTimeout(this.timer); document.removeEventListener('visibilitychange', this.wake); this.canvas.removeEventListener('webglcontextlost', this.lost); this.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
 }

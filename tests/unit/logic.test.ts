@@ -10,7 +10,7 @@ import { exportBackup, legacyProgress, readBackup, snapshot, useApp } from '@/st
 import { suggest } from '@/components/CoachPanel';
 import { hiddenAt } from '@/pages/Learn';
 import { SURAHS, pad3 } from '@/lib/quran';
-import type { SurahText } from '@/lib/types';
+import type { Profile, SurahText } from '@/lib/types';
 import { spanMissed } from '@/lib/coach';
 const text = (n: number) => JSON.parse(readFileSync(`public/data/surah/${pad3(n)}.json`, 'utf8')) as SurahText;
 const T = day(), app = () => useApp.getState(), me = () => app().profiles.find((p) => p.id === app().active)!;
@@ -49,6 +49,12 @@ describe('revision schedule', () => {
     expect(streak({ ...me(), log: { [addDays(T, -1)]: on, [addDays(T, -2)]: on } })).toBe(2); expect(streak({ ...me(), log: { [addDays(T, -2)]: on } })).toBe(0);
   });
   it('covers all 114 surahs on every route', () => { for (const r of ['end', 'start', 'short'] as const) expect(new Set(routeOrder(r)).size).toBe(114); });
+});
+describe('homework and new ayahs', () => {
+  const p: Profile = { id: 'h', name: 'Hana', glaze: 'leaf', created: '2026-01-01', pace: 2, route: 'end', ayahs: {}, memorised: { 1: { ...newCard(T), at: T, by: 'adult', due: addDays(T, 9) } }, homework: [], log: {} };
+  const hw = (from: number, to: number, done = false) => ({ id: 'x', className: 'c', teacher: 't', surah: 114, from, to, due: '2099-01-01', note: '', ...(done ? { done: '2026-01-02' } : {}) }) as Profile['homework'][number];
+  it('does not ask for the same ayahs twice', () => { expect(buildPlan({ ...p, homework: [hw(1, 3)] }).fresh).toBeNull(); expect(buildPlan({ ...p, homework: [hw(1, 3)] }).homework).toHaveLength(1); });
+  it('still offers new ayahs the homework leaves out, or once it is done', () => { expect(buildPlan({ ...p, homework: [hw(4, 6)] }).fresh).toMatchObject({ surah: 114, from: 1, to: 2 }); expect(buildPlan({ ...p, homework: [hw(1, 3, true)] }).fresh).toMatchObject({ surah: 114, from: 1 }); });
 });
 describe('moving over from the first version', () => {
   it('keeps every memorised surah', () => {

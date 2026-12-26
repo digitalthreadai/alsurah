@@ -87,12 +87,14 @@ export function buildPlan(p: Profile, today = day()): Plan {
     if (from <= total) {
       const accuracy = recentAccuracy(p, today);
       let count = p.pace - learnedToday, why = `Your goal is ${p.pace} new ${p.pace === 1 ? 'ayah' : 'ayahs'} a day.`;
-      if (recent.length > 8) { count = 1; why = 'Lots to revise today, so just one new ayah.'; }
+      if (recent.length > 8) { count = 1; why = 'Lots to review today, so just one new ayah.'; }
       else if (accuracy !== null && accuracy < 0.7 && count > 1) { count = Math.max(1, Math.floor(count / 2)); why = 'A lighter day, so the last ayahs can settle in.'; }
       else if (accuracy !== null && accuracy >= 0.95 && total - from >= count) { count += 1; why = 'You have been remembering really well, so here is one extra.'; }
       fresh = { surah, from, to: Math.min(total, from + count - 1), why };
     }
   }
+  // The teacher's homework already covers these ayahs, so do not ask for them twice.
+  if (fresh && homework.some((h) => h.surah === fresh!.surah && h.from <= fresh!.from && h.to >= fresh!.to)) fresh = null;
   const minutes = Math.max(0, Math.round((fresh ? (fresh.to - fresh.from + 1) * 3 : 0) + recent.length * 0.5 + words / 60 + homework.length * 4));
   return { homework, fresh, recent, older: olderToday, minutes };
 }
