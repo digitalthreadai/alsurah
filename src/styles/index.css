@@ -118,5 +118,5 @@
 }
 
 /* The chosen place fills the screen between the header and the tab bar. */
-.world-stage { height: calc(100dvh - 4.1rem - 4.1rem - env(safe-area-inset-bottom)); min-height: 26rem; margin-top: .55rem; }
-@media (min-width: 768px) { .world-stage { height: calc(100dvh - 2.5rem); margin: 0; border-radius: 1.75rem; } }
+.world-stage { height: calc(100dvh - 4.1rem - 4.1rem - env(safe-area-inset-bottom)); min-height: 26rem; max-height: max(26rem, 182vw); margin-top: .55rem; }
+@media (min-width: 768px) { .world-stage { height: calc(100dvh - 2.5rem); max-height: calc((100vw - 17.5rem) * 1.8); margin: 0; border-radius: 1.75rem; } }

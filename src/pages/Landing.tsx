@@ -50,7 +50,7 @@ const HERO_WORDS = { dome: 'Open a window.', lamps: 'Light a lamp.', library: 'B
 /** The first screen is the app's own progress page, filling up on its own. */
 function Hero({ go, keep, hasClass }: { go: string; keep: boolean; hasClass: boolean }) {
   const [id, setId] = useState<WorldId>('lamps'), [lit, setLit] = useState(24), [able] = useState(canShowWorlds), [failed, setFailed] = useState<WorldId | null>(null), still = useReducedMotion(), world = worldOf(id);
-  useEffect(() => { setLit(still ? 70 : 24); if (still) return; const t = setInterval(() => setLit((n) => Math.min(114, n + 1)), 420); return () => clearInterval(t); }, [id, still]);
+  useEffect(() => { setLit(still || id === 'library' ? 70 : 24); if (still) return; const t = setInterval(() => setLit((n) => Math.min(114, n + 1)), 420); return () => clearInterval(t); }, [id, still]);
   const lights = useMemo(() => { const on = new Set(CHILD_PATH.slice(0, lit)); return Array.from({ length: 115 }, (_, n) => ({ fill: on.has(n) ? 1 : 0, faded: false, isNew: false })); }, [lit]);
   return (
     <section className="relative h-[100svh] min-h-[38rem] overflow-hidden text-white" style={{ background: world.ink }}>
