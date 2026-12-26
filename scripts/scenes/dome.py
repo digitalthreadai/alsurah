@@ -78,7 +78,7 @@ def drum_mat():
     m=carved('drum'); t=m.node_tree; out=[x for x in t.nodes if x.type=='OUTPUT_MATERIAL'][0]; base=out.inputs[0].links[0].from_node; at=t.nodes.new('ShaderNodeAttribute'); at.attribute_name='hole'; em=t.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value=(.20,.27,.40,1); em.inputs[1].default_value=.26 if not lit else .55; mx=t.nodes.new('ShaderNodeMixShader'); t.links.new(at.outputs['Fac'],mx.inputs[0]); t.links.new(base.outputs[0],mx.inputs[1]); t.links.new(em.outputs[0],mx.inputs[2]); t.links.new(mx.outputs[0],out.inputs[0]); return m
 aspect=W/H
 cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); s.collection.objects.link(co); s.camera=co; tall=aspect<1; pitch=1.40 if tall else 1.42; f=Vector((0,math.cos(pitch),math.sin(pitch))); upv=Vector((0,-math.cos(pitch)*0-math.sin(pitch),math.cos(pitch))); z=-f; x=upv.cross(z).normalized(); yv=z.cross(x); co.matrix_world=Matrix.Translation((0,-(1.2 if tall else .6),-13))@Matrix((x,yv,z)).transposed().to_4x4()
-tan=(.525/aspect if tall else .68); cam.sensor_fit='VERTICAL'; cam.angle_y=2*math.atan(tan); cam.clip_end=100
+tan=(.545/aspect if tall else .68); cam.shift_y=0 if tall else .04; cam.sensor_fit='VERTICAL'; cam.angle_y=2*math.atan(tan); cam.clip_end=100
 if mode=='id':
     R,C=420,1920; t=np.linspace(0,1,R)[:,None]*np.ones((1,C)); phi=(np.linspace(0,2*np.pi,C,endpoint=False))[None,:]*np.ones((R,1)); r,y=curve(t); r=r+.05; idv=np.zeros((R,C)); top=114
     for k,g in enumerate(rings):

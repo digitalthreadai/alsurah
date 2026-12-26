@@ -7,7 +7,7 @@ A=args(); lit=A.get('lit','1')=='1'; W,H=int(A.get('w',700)),int(A.get('h',700))
 P=json.load(open(HERE+'plan.json')); s=reset(); look(s,exposure=float(A.get('ev',0))); ID=mode=='id'
 aspect=W/H; tall=aspect<1
 # ---- camera at the head of the pool, looking down its length
-cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); s.collection.objects.link(co); s.camera=co; eye=Vector((0,-15.5,1.25)); HZ=.60 if tall else .635; co.location=eye; co.rotation_euler=(math.pi/2,0,0); cam.sensor_fit='VERTICAL'; cam.angle_y=math.radians(62 if tall else 44); tan=math.tan(cam.angle_y/2); cam.shift_y=HZ-.5; cam.clip_end=300; bpy.context.view_layer.update(); MW=co.matrix_world.copy()
+cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); s.collection.objects.link(co); s.camera=co; eye=Vector((0,-15.5,1.25 if tall else .85)); HZ=.60; co.location=eye; co.rotation_euler=(math.pi/2,0,0); cam.sensor_fit='VERTICAL'; cam.angle_y=math.radians(62 if tall else 44); tan=math.tan(cam.angle_y/2); cam.shift_y=HZ-.5; cam.clip_end=300; bpy.context.view_layer.update(); MW=co.matrix_world.copy()
 def ray(u,v): return Vector(((u*2-1)*tan*aspect,1,(HZ-v)*2*tan))
 HOLD=id_mat(0) if ID else None
 M=lambda m: HOLD if ID else m
@@ -32,7 +32,7 @@ if not ID:
     n=N('baym'); p=n.attr('paint','Color'); a=n.noise(4,7,.65); b=n.noise(40,4); ao=n.n('AmbientOcclusion',samples=5,i_Distance=.4).outputs['AO']; c=n.mix(n.ramp(a,.28,.7),n.mix(.45,p,(.22,.16,.10)),p); bm_=n.done(bsdf(n,Base_Color=n.mix(ao,(.05,.03,.02),c),Roughness=n.math('ADD',.42,n.math('MULTIPLY',a,.4)),Normal=n.bump(b,.25,.02)))
 else: bm_=HOLD
 B=bay(); S_=soffit(); shaft=lathe('shaft',[(.0,.0),(.24,.0),(.24,.10),(.17,.16),(.20,.23),(.155,.30),(.145,.42),(.13,2.25),(.15,2.30),(.13,2.34),(.21,2.56),(.25,2.60),(.25,2.70),(.0,2.70)],28)
-X0,Y0,Y1=6.4,-12.8,16.0; nb=int((Y1-Y0)/3.2)
+X0,Y0,Y1=(6.4 if tall else 9.6),-12.8,16.0; nb=int((Y1-Y0)/3.2)
 for i in range(nb):
     yy=Y0+3.2*(i+.5)
     for sx,rz in ((-1,-math.pi/2),(1,math.pi/2)):
@@ -43,7 +43,7 @@ def wall_run(cx,cy,rot,count):
         obj('bay',B,bm_,loc=p,rot=(0,0,rot)); obj('sof',S_,M(stone),loc=p,rot=(0,0,rot))
         for q in (-1.6,1.6): obj('sh',shaft,M(mb),loc=p+d*q+back*-.02,rot=(0,0,rot)); 
         # glowing hall behind
-wall_run(-X0,(Y0+Y1)/2,-math.pi/2*-1,nb); wall_run(X0,(Y0+Y1)/2,-math.pi/2,nb); wall_run(0,Y1,0,4)
+wall_run(-X0,(Y0+Y1)/2,-math.pi/2*-1,nb); wall_run(X0,(Y0+Y1)/2,-math.pi/2,nb); wall_run(0,Y1,0,round(X0/1.6))
 def box(name,a,b,mat): 
     me=bpy.data.meshes.new(name); x0,y0,z0=a; x1,y1,z1=b; me.from_pydata([(x0,y0,z0),(x1,y0,z0),(x1,y1,z0),(x0,y1,z0),(x0,y0,z1),(x1,y0,z1),(x1,y1,z1),(x0,y1,z1)],[],[(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]); return obj(name,me,mat)
 D=3.6
@@ -52,9 +52,9 @@ box('bl',(-X0-D-.2,Y0,0),(-X0-D,Y1+D,5.6),M(wallm)); box('br',(X0+D,Y0,0),(X0+D+
 mer=bpy.data.meshes.new('mer'); prof=[(-.26,0),(.26,0),(.26,.18),(.15,.24),(.21,.36),(0,.72),(-.21,.36),(-.15,.24),(-.26,.18)]; k=len(prof); mer.from_pydata([(a,-.09,b) for a,b in prof]+[(a,.09,b) for a,b in prof],[],[tuple(range(k)),tuple(range(2*k-1,k-1,-1))]+[(i,(i+1)%k+0,(i+1)%k+k,i+k)[::-1] for i in range(k)])
 for i in range(int((Y1-Y0)/.64)):
     for sx in (-1,1): obj('m',mer,M(stone),loc=(sx*(X0+.12),Y0+.64*(i+.5),5.74),rot=(0,0,math.pi/2))
-for i in range(20): obj('m',mer,M(stone),loc=(-6.1+.64*i,Y1+.12,5.74))
+for i in range(round(X0/.32)): obj('m',mer,M(stone),loc=(-X0+.32+.64*i,Y1+.12,5.74))
 # ---- paving and pool
-PW,PY0,PY1=2.55,-13.4,11.5
+PW,PY0,PY1=(2.55 if tall else 4.1),-13.4,11.5
 if not ID:
     n=N('pave'); xyz=n.n('SeparateXYZ',i_Vector=n.coord('Object')); br=n.n('TexBrick',offset=0.0,i_Scale=1.0,i_Mortar_Size=.012,i_Brick_Width=.8,i_Row_Height=.8); n.set(br.inputs['Vector'],n.coord('Object')); br.inputs['Color1'].default_value=(.42,.34,.26,1); br.inputs['Color2'].default_value=(.52,.44,.35,1); br.inputs['Mortar'].default_value=(.10,.08,.06,1); a=n.noise(1.6,8,.65); wet=n.ramp(a,.42,.62); pave=n.done(bsdf(n,Base_Color=n.mix(n.math('MULTIPLY',n.ramp(a,.3,.8),.35),br.outputs[0],(.20,.15,.11)),Roughness=n.mixf(wet,.13,.46),Normal=n.bump(n.math('ADD',n.math('MULTIPLY',n.noise(22,5),.3),n.math('MULTIPLY',br.outputs[1],-1.)),.25,.012)))
     n=N('water'); wv=n.noise(1.1,3,.5,dist=.4); wv2=n.noise(5,2,.5); water=n.done(bsdf(n,Base_Color=(.004,.012,.022),Roughness=.012,IOR=1.33,Specular_IOR_Level=.9,Normal=n.bump(n.math('ADD',wv,n.math('MULTIPLY',wv2,.14)),  .030,.10)))
@@ -78,7 +78,7 @@ mats={}
 rows=[(12,.020),(11,.026)]
 # rows from the horizon up: how many lamps, and their half-width on screen as a share of the frame width
 if tall: rowsN=[16,16,15,15,14,13,13,12]; v0,v1=.530,.100; half0,half1=.0205,.0285
-else: rowsN=[22,21,20,18,17,16]; v0,v1=.545,.125; half0,half1=.0150,.0200
+else: rowsN=[22,21,20,18,17,16]; v0,v1=.505,.095; half0,half1=.0150,.0200
 assert sum(rowsN)==114,sum(rowsN)
 order=[1]+list(range(114,1,-1)); centers={}; refl={}; k=0
 hs=[half0+(half1-half0)*(i/(len(rowsN)-1))**1.25 for i in range(len(rowsN))]; steps=[ (hs[i]+hs[i+1]) for i in range(len(hs)-1)]; cum=np.concatenate([[0],np.cumsum(steps)]); vs=[v0+(v1-v0)*c/cum[-1] for c in cum]
@@ -86,7 +86,7 @@ for ri,cnt in enumerate(rowsN):
     h=hs[ri]; pitch_=min(((.905 if tall else .87)-2*h)/(cnt-.5),h*2.95)
     for j in range(cnt):
         n_=order[k]; k+=1; t=(j-(cnt-1)/2); u=.5-t*pitch_+(pitch_*.25 if ri%2 else -pitch_*.25); v=vs[ri]+.0045*math.sin(j*2.4+ri*1.7)
-        size=.62+.62*math.sqrt(SURAHS[n_-1]['words']/6200); size=1.12-.30*(ri/(len(rowsN)-1)); dist=size*.46/(h*2*tan*aspect); dr=ray(u,v); pos=eye+dr*dist
+        size=.62+.62*math.sqrt(SURAHS[n_-1]['words']/6200); dist=(18.6 if tall else 18.2)-2.2*(ri/(len(rowsN)-1)); size=dist*h*2*tan*aspect/.46; dr=ray(u,v); pos=eye+dr*dist
         gl=P['glaze'][n_-1]; key=(gl,lit); mt=id_mat(n_) if ID else mats.setdefault(key,enamel(*key)); lm=LM.copy() if ID else LM
         if ID: lm.materials.clear(); lm.materials.append(mt); obj('L',lm,None,loc=pos-Vector((0,0,.72*size)),scale=(size,)*3)
         else:
@@ -101,7 +101,7 @@ for ri,cnt in enumerate(rowsN):
                 a=q*2.0944+.4; p0=base+Vector((.42*size*math.cos(a),.42*size*math.sin(a),1.45*size)); p1=Vector((pos.x,pos.y,apex)); dv=p1-p0; o=obj('c',chain,g,loc=p0,scale=(size*.8,size*.8,dv.length)); o.rotation_euler=dv.to_track_quat('Z','Y').to_euler()
             obj('c',chain,g,loc=(pos.x,pos.y,apex),scale=(size*.7,size*.7,30))
             if lit:
-                l=bpy.data.lights.new('f','POINT'); l.shadow_soft_size=.30*size; c=GLAZE[gl]; l.color=tuple(min(1,.80*w+.20*c_/max(c)) for w,c_ in zip((1.,.62,.30),c)); l.energy=17*size*size; lo=bpy.data.objects.new('f',l); s.collection.objects.link(lo); lo.location=pos-Vector((0,0,1.15*size)); lo.visible_camera=False; lo.visible_glossy=False
+                l=bpy.data.lights.new('f','POINT'); l.shadow_soft_size=.30*size; c=GLAZE[gl]; l.color=tuple(min(1,.80*w+.20*c_/max(c)) for w,c_ in zip((1.,.62,.30),c)); l.energy=36*size*size; lo=bpy.data.objects.new('f',l); s.collection.objects.link(lo); lo.location=pos-Vector((0,0,1.15*size)); lo.visible_camera=False; lo.visible_glossy=False
         centers[n_]=[round(u,4),round(v,4),round(h,4),round(h*1.62*aspect,4)]
         # where its reflection falls in the pool
         m=wc(s,co,Vector((pos.x,pos.y,-.06-pos.z))); refl[n_]=[round(m.x,4),round(1-m.y,4)]
@@ -115,6 +115,6 @@ else:
     vo=nt.nodes.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value=95; nt.links.new(tc.outputs['Generated'],vo.inputs['Vector']); lt=nt.nodes.new('ShaderNodeMath'); lt.operation='LESS_THAN'; nt.links.new(vo.outputs['Distance'],lt.inputs[0]); lt.inputs[1].default_value=.045; ml=nt.nodes.new('ShaderNodeMix'); ml.data_type='RGBA'; ml.blend_type='ADD'; mm=nt.nodes.new('ShaderNodeMath'); mm.operation='MULTIPLY'; nt.links.new(lt.outputs[0],mm.inputs[0]); mr=nt.nodes.new('ShaderNodeMapRange'); nt.links.new(sx.outputs[2],mr.inputs[0]); mr.inputs[1].default_value=.25; mr.inputs[2].default_value=.7; nt.links.new(mr.outputs[0],mm.inputs[1]); nt.links.new(mm.outputs[0],ml.inputs[0]); nt.links.new(cr.outputs[0],ml.inputs[6]); ml.inputs[7].default_value=(.8,.85,1,1); nt.links.new(ml.outputs[2],bg.inputs[0]); bg.inputs[1].default_value=.62
     area('sky',(0,0,22),(0,0,0),18,1500,(.56,.66,1.)); area('front',(0,-19,7),(0,2,7.5),12,1250,(.80,.84,1.)).visible_glossy=False
     for yy in (-6,3,12):
-        for sx_ in (-1,1): area('hall',(sx_*(X0+D*.55),yy,4.9),(sx_*(X0+D*.5),yy,0),2.2,42 if not lit else 60,(1.,.56,.26))
-    area('hb',(0,Y1+D*.5,4.9),(0,Y1+D*.5,0),4,70,(1.,.56,.26))
+        for sx_ in (-1,1): area('hall',(sx_*(X0+D*.55),yy,4.9),(sx_*(X0+D*.5),yy,0),2.2,60 if not lit else 170,(1.,.60,.30))
+    [area('hb',(x_,Y1+D*.5,4.9),(x_,Y1+D*.5,0),3,110 if not lit else 330,(1.,.60,.30)) for x_ in ((-3.2,3.2) if tall else (-6.4,0,6.4))]
     render(s,OUT+f'{tag}-{"lit" if lit else "night"}.png',W,H,SPP)

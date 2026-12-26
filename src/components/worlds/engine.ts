@@ -46,7 +46,7 @@ void main(){
   if (pick.z > 0.) { vec2 d = abs(uv - pick.xy) / max(pickR, 1e-4); float k = smoothstep(2.4, .9, max(d.x, d.y)); col *= mix(1., mix(.46, 1.10, k), pick.z); }
   if (motion > .5) for (int i = 0; i < 2; i++) {
     float sz = i == 0 ? 9. : 15.; vec2 w = v * vec2(scale.x / scale.y * asp, 1.) * sz + vec2(time * .05, -time * .07) * float(i + 1); vec2 c = floor(w), r = vec2(hash(c), hash(c + 7.)); float d = length(fract(w) - .2 - .6 * r);
-    col += vec3(1., .85, .62) * .13 * step(.62, hash(c + 3.)) * smoothstep(.030, .0, d) * (.5 + .5 * sin(time * .7 + r.x * 30.));
+    col += vec3(1., .85, .62) * .075 * step(.70, hash(c + 3.)) * smoothstep(.085, .0, d) * (.5 + .5 * sin(time * .7 + r.x * 30.));
   }
   col = mix(col, lin(ink), smoothstep(0., .22, max(outside.x, outside.y)));
   vec2 e = v - .5; col *= 1. - .20 * smoothstep(.40, .80, length(e));
