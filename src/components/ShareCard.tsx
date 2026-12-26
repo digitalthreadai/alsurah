@@ -4,7 +4,7 @@ import { toast } from './ui';
 
 export function useQr(text: string, width = 640) {
   const [src, setSrc] = useState('');
-  useEffect(() => { let live = true; void import('qrcode').then((m) => m.default.toDataURL(text, { margin: 1, width, errorCorrectionLevel: 'L', color: { dark: '#10253c', light: '#ffffff' } })).then((u) => live && setSrc(u), () => live && setSrc('')); return () => { live = false; }; }, [text, width]);
+  useEffect(() => { let live = true; void import('qrcode').then((m) => m.default.toDataURL(text, { margin: 1, width, errorCorrectionLevel: 'L', color: { dark: '#2b3440', light: '#ffffff' } })).then((u) => live && setSrc(u), () => live && setSrc('')); return () => { live = false; }; }, [text, width]);
   return src;
 }
 export function ShareCard({ link, title, text }: { link: string; title: string; text: string }) {

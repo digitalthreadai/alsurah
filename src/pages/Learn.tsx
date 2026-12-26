@@ -14,8 +14,11 @@ import { CoachKey, CoachPanel, suggest } from '@/components/CoachPanel';
 import { GradeButtons } from '@/components/GradeButtons';
 import { SelfRecord } from '@/components/SelfRecord';
 import { Burst, Eq, GlazeTile } from '@/components/visual';
+import { PlaceIcon } from '@/components/worlds/icons';
 import { Loading, Problem } from '@/components/ui';
 
+/** What finishing a whole surah does in the child's chosen place. */
+const SHOW = { dome: 'Open its window', lamps: 'Light its lamp', library: 'Bind its book', tiles: 'See my progress' } as const;
 const STEPS = [{ id: 'listen', name: 'Listen', icon: Ear }, { id: 'repeat', name: 'Repeat', icon: Repeat2 }, { id: 'hide', name: 'Hide', icon: EyeOff }, { id: 'recite', name: 'Recite', icon: Mic }] as const;
 /** Which words are hidden at a level from 0 to 3. Spread through the ayah, and level 3 hides everything. */
 export const hiddenAt = (count: number, level: number) => new Set(Array.from({ length: count }, (_, i) => i).filter((i) => level >= 3 || (level === 2 ? i % 3 !== 0 : level === 1 ? i % 3 === 1 || count === 1 : false)));
@@ -77,7 +80,7 @@ function Lesson({ n }: { n: number }) {
           {step < 2 ? <div className="grid justify-items-center gap-4">
             <div className="flex items-center gap-6">
               <button onClick={listen} aria-label={busy ? 'Pause' : 'Play'} className={`relative z-0 grid h-24 w-24 place-items-center rounded-full bg-accent text-on-accent shadow-lg transition-opacity ${turn ? 'opacity-40' : ''}`}>{busy && !turn ? <Pause size={38} fill="currentColor" /> : <Play size={40} fill="currentColor" className="ml-1" />}</button>
-              {step === 1 && <motion.span animate={{ scale: turn ? 1.12 : 0.9, opacity: turn ? 1 : 0.35 }} className={`relative z-0 grid h-24 w-24 place-items-center rounded-full bg-[var(--g-saffron)] text-[#10253c] ${turn ? 'pulse-ring' : ''}`}><Mic size={40} aria-hidden /></motion.span>}
+              {step === 1 && <motion.span animate={{ scale: turn ? 1.12 : 0.9, opacity: turn ? 1 : 0.35 }} className={`relative z-0 grid h-24 w-24 place-items-center rounded-full bg-[var(--g-saffron)] text-[#2b3440] ${turn ? 'pulse-ring' : ''}`}><Mic size={40} aria-hidden /></motion.span>}
             </div>
             <p role="status" className="flex min-h-7 items-center gap-2 text-lg font-semibold">{turn ? 'Your turn' : pl.status === 'loading' ? 'Loading…' : pl.status === 'playing' ? <><Eq on />{step ? 'Listen' : ''}</> : ''}</p>
             <div className="flex gap-2" role="img" aria-label={`Play ${ready ? plays : pl.take} of ${plays}`}>{Array.from({ length: plays }, (_, i) => <span key={i} className={`h-3 w-3 rounded-full transition-colors ${ready || (pl.request && i < pl.take) ? 'bg-accent' : 'bg-[var(--bisque-line)]'}`} />)}</div>
@@ -87,7 +90,7 @@ function Lesson({ n }: { n: number }) {
         </div>}
         {stage === 'ayah' && step === 3 && <ReciteStep key={ayah} surah={n} ayahs={[cur]} onGrade={graded} />}
         {stage === 'join' && <ReciteStep key="join" surah={n} ayahs={join} onGrade={(g) => { if (g === 'again') { setAyah(from); setStep(2); setStage('ayah'); } else finish(); }} />}
-        {stage === 'done' && <div className="relative grid justify-items-center gap-6 py-10 text-center"><div className="relative"><Burst /><motion.div initial={{ scale: 0.6, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 160, damping: 12 }}><GlazeTile n={n} size={190} from={start} to={learnedAyahs(profile, n) / meta.ayahs} /></motion.div></div><h1 className="text-4xl">{profile.memorised[n] && start < 1 ? 'A whole surah, masha’Allah!' : 'Masha’Allah!'}</h1><p className="text-xl text-soft">{meta.en}, {learnedAyahs(profile, n)} of {meta.ayahs}</p><div className="flex flex-wrap justify-center gap-3"><Link to="/today" className="btn btn-main !min-h-14 px-8 text-lg">Done<Check size={22} strokeWidth={3} /></Link>{profile.memorised[n] && <Link to={`/certificate/${n}`} className="btn btn-line !min-h-14 px-6">Certificate</Link>}</div></div>}
+        {stage === 'done' && <div className="relative grid justify-items-center gap-6 py-10 text-center"><div className="relative"><Burst /><motion.div initial={{ scale: 0.6, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 160, damping: 12 }}><GlazeTile n={n} size={190} from={start} to={learnedAyahs(profile, n) / meta.ayahs} /></motion.div></div><h1 className="text-4xl">{profile.memorised[n] && start < 1 ? 'A whole surah, masha’Allah!' : 'Masha’Allah!'}</h1><p className="text-xl text-soft">{meta.en}, {learnedAyahs(profile, n)} of {meta.ayahs}</p><div className="flex flex-wrap justify-center gap-3">{profile.memorised[n] && start < 1 && <Link to={`/wall?new=${n}`} className="btn btn-main !min-h-14 px-7 text-lg"><PlaceIcon size={24} />{SHOW[profile.world ?? 'tiles']}</Link>}<Link to="/today" className={`btn ${profile.memorised[n] && start < 1 ? 'btn-line' : 'btn-main'} !min-h-14 px-8 text-lg`}>Done<Check size={22} strokeWidth={3} /></Link>{profile.memorised[n] && <Link to={`/certificate/${n}`} className="btn btn-line !min-h-14 px-6">Certificate</Link>}</div></div>}
       </motion.div></AnimatePresence>
     </div>
   );

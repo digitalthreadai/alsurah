@@ -29,7 +29,11 @@ function speechRuntime(): Plugin {
 
 export default defineConfig({
   base: './',
-  resolve: { alias: { '@': resolve(__dirname, 'src') } },
+  resolve: { alias: [
+    { find: '@', replacement: resolve(__dirname, 'src') },
+    // The coach runs on the processor only. The full build would add a 29 MB graphics runtime that is never used.
+    { find: 'onnxruntime-web/all', replacement: resolve(__dirname, 'node_modules/onnxruntime-web/dist/ort.wasm.min.mjs') },
+  ] },
   build: { target: 'es2022', chunkSizeWarningLimit: 700 },
   plugins: [
     react(), tailwind(), speechRuntime(),
@@ -38,7 +42,7 @@ export default defineConfig({
       includeAssets: ['icon.svg', 'icon-180.png', 'fonts/UthmanicHafs.ttf'],
       manifest: {
         name: 'Al Surah', short_name: 'Al Surah', description: 'Learn, recite and remember the Quran, one surah at a time.',
-        theme_color: '#173f9e', background_color: '#f0f5f7', display: 'standalone', start_url: './#/today', scope: './', categories: ['education', 'kids'],
+        theme_color: '#f6f2ea', background_color: '#f6f2ea', display: 'standalone', start_url: './#/today', scope: './', categories: ['education', 'kids'],
         icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }],
       },
       workbox: {
@@ -46,7 +50,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,woff2,ttf}', 'data/surah/001.json', 'data/surah/{078,079,08?,09?,1??}.json', 'data/timing/*/{001,078,079,08?,09?,1??}.json'],
         globIgnores: ['ort/**', '**/web-*.js'],
         maximumFileSizeToCacheInBytes: 3_000_000,
-        runtimeCaching: [{ urlPattern: ({ url, sameOrigin }) => sameOrigin && /\/(data|ort)\//.test(url.pathname), handler: 'CacheFirst', options: { cacheName: 'quran-data-v2', expiration: { maxEntries: 400 } } }],
+        runtimeCaching: [{ urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.includes('/worlds/'), handler: 'CacheFirst', options: { cacheName: 'places-v1', expiration: { maxEntries: 40 } } }, { urlPattern: ({ url, sameOrigin }) => sameOrigin && /\/(data|ort)\//.test(url.pathname), handler: 'CacheFirst', options: { cacheName: 'quran-data-v2', expiration: { maxEntries: 400 } } }],
       },
     }),
   ],

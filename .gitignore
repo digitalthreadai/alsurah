@@ -6,3 +6,4 @@ dev-dist
 *.tsbuildinfo
 test-results
 playwright-report
+.scenes

@@ -48,7 +48,7 @@ function Surah({ n }: { n: number }) {
             </li>); })}</ol>}
       </div>}
       <PlayerBar onPlay={() => play(1)} repeat={repeat} setRepeat={setRepeat} />
-      <Dialog open={ask} onClose={() => setAsk(false)} title={`Take ${s.en} off the wall?`}><p className="mb-5 text-soft">Progress on this surah will be cleared.</p><div className="grid grid-cols-2 gap-3"><button className="btn btn-line" onClick={() => setAsk(false)}>Keep it</button><button className="btn bg-bad-wash text-bad" onClick={() => { setMemorised(n, false); setAsk(false); }}>Take it off</button></div></Dialog>
+      <Dialog open={ask} onClose={() => setAsk(false)} title={`Clear ${s.en}?`}><p className="mb-5 text-soft">Progress on this surah will be cleared.</p><div className="grid grid-cols-2 gap-3"><button className="btn btn-line" onClick={() => setAsk(false)}>Keep it</button><button className="btn bg-bad-wash text-bad" onClick={() => { setMemorised(n, false); setAsk(false); }}>Take it off</button></div></Dialog>
     </div>
   );
 }

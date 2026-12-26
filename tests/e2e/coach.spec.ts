@@ -10,3 +10,8 @@ test('records and plays back without sending anything', async ({ page, context }
   await page.goto('#/learn/114?from=1&to=1'); await page.waitForLoadState('networkidle'); const sent: string[] = []; page.on('request', (r) => { if (!r.url().startsWith('blob:')) sent.push(`${r.method()} ${r.url()}`); });
   await page.getByRole('button', { name: 'Record myself' }).click(); await page.waitForTimeout(900); await page.getByRole('button', { name: 'Stop', exact: true }).click(); await page.getByRole('button', { name: 'Play my recording' }).click(); await expect(page.getByRole('button', { name: 'Pause my recording' })).toBeVisible(); expect(sent).toEqual([]);
 });
+test('every speech runtime file the coach asks for is published', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs'), files = readdirSync('dist/assets').filter((f) => f.endsWith('.js'));
+  const wanted = new Set(files.flatMap((f) => readFileSync(`dist/assets/${f}`, 'utf8').match(/ort-wasm[a-z.-]*\.(?:mjs|wasm)/g) ?? [])), have = readdirSync('dist/ort');
+  expect(wanted.size).toBeGreaterThan(0); for (const f of wanted) expect(have, f).toContain(f);
+});

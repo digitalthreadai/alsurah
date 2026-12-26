@@ -26,7 +26,7 @@ export function GlazeTile({ n, to, from = 0, size = 72, children }: { n: number;
         <g clipPath={`url(#${id})`}><motion.rect x="-76" width="152" height="152" fill={`var(--g-${t.glaze})`} initial={{ y: y(from) }} animate={{ y: y(to) }} transition={{ duration: 1.1, ease: [0.3, 0.7, 0.2, 1] }} /></g>
         {to >= 1 && t.star && <path d={starPath(0.62)} fill="none" stroke="#fff" strokeOpacity=".45" strokeWidth="3" />}
       </svg>
-      <span className="relative font-semibold tabular-nums" style={{ fontSize: size * 0.25, color: light ? '#fff' : to >= 1 ? '#10253c' : 'var(--ink)', ...(to > 0 && to < 1 ? { background: 'var(--slab)', borderRadius: 99, padding: '0 .4em', lineHeight: 1.35 } : {}) }}>{children ?? n}</span>
+      <span className="relative font-semibold tabular-nums" style={{ fontSize: size * 0.25, color: light ? '#fff' : to >= 1 ? '#2b3440' : 'var(--ink)', ...(to > 0 && to < 1 ? { background: 'var(--slab)', borderRadius: 99, padding: '0 .4em', lineHeight: 1.35 } : {}) }}>{children ?? n}</span>
     </span>
   );
 }

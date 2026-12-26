@@ -40,6 +40,8 @@ export interface Profile {
   memorised: Record<number, Memorised>;
   homework: Homework[];
   log: Record<string, DayLog>;
+  /** The place where this child's progress is shown. Unset until they choose. */
+  world?: 'dome' | 'lamps' | 'library' | 'tiles';
 }
 
 export interface Settings {

@@ -39,13 +39,24 @@ export function loadCoach(): Promise<Tilawa> {
   return engine;
 }
 
+/**
+ * When a stretch is skipped, the model reports only its first word. Carry that mark across the silent words after it,
+ * up to the next one that was heard. Words with no missed word before them stay unmarked, since the model may just be unsure.
+ */
+export function spanMissed(words: Record<string, WordState>, order: string[]): Record<string, WordState> {
+  const out = { ...words }, heardLater = (i: number) => order.slice(i + 1).some((k) => words[k] === 'heard');
+  order.forEach((k, i) => { if (!out[k] && i > 0 && out[order[i - 1]!] === 'missed' && heardLater(i)) out[k] = 'missed'; });
+  return out;
+}
+
 const micMessage = (e: unknown) => {
   const reason = (e as { reason?: string }).reason ?? (e as Error).name;
   if (reason === 'denied' || reason === 'NotAllowedError') return 'The microphone is blocked. Ask a grown-up to allow it in the browser settings, then try again.';
   return 'No microphone was found. You can still practice by reciting to someone.';
 };
 
-export async function startCoach(surah: number, from: number, to: number, lastAyahWords: number): Promise<boolean> {
+export async function startCoach(surah: number, from: number, counts: number[]): Promise<boolean> {
+  const to = from + counts.length - 1, lastAyahWords = counts.at(-1)!, order = counts.flatMap((c, i) => Array.from({ length: c }, (_, w) => `${from + i}:${w + 1}`));
   await stopCoach();
   let tilawa: Tilawa;
   try { tilawa = await loadCoach(); } catch { return false; }
@@ -77,7 +88,7 @@ export async function startCoach(surah: number, from: number, to: number, lastAy
     mic = await tilawa.listen(session, { onLevel: (db) => set({ level: Math.max(0, Math.min(1, (db + 60) / 50)) }) });
   } catch (e) { set({ phase: 'error', error: micMessage(e) }); return false; }
   set({ phase: 'listening' });
-  stopSession = async () => { set({ phase: 'checking', level: 0 }); await mic?.stop(); mic = null; set({ phase: 'done', at: null }); };
+  stopSession = async () => { set({ phase: 'checking', level: 0 }); await mic?.stop(); mic = null; set((s) => ({ phase: 'done', at: null, words: spanMissed(s.words, order) })); };
   return true;
 }
 export async function stopCoach() { const s = stopSession; stopSession = null; if (s) await s().catch(() => set({ phase: 'done' })); }

@@ -11,6 +11,7 @@ import { suggest } from '@/components/CoachPanel';
 import { hiddenAt } from '@/pages/Learn';
 import { SURAHS, pad3 } from '@/lib/quran';
 import type { SurahText } from '@/lib/types';
+import { spanMissed } from '@/lib/coach';
 const text = (n: number) => JSON.parse(readFileSync(`public/data/surah/${pad3(n)}.json`, 'utf8')) as SurahText;
 const T = day(), app = () => useApp.getState(), me = () => app().profiles.find((p) => p.id === app().active)!;
 beforeEach(() => { localStorage.clear(); useApp.setState({ profiles: [], active: null, classes: [] }); });
@@ -90,4 +91,11 @@ describe('lesson helpers', () => {
     expect(suggest(k(2), a)).toBeNull(); expect(suggest(k(5), a)).toBe('good'); expect(suggest({ ...k(5), '4:2': 'missed' }, a)).toBe('hard'); expect(suggest(k(5, 'missed'), a)).toBe('again');
   });
   it('gives each surah one tile and one colour in every arrangement', () => { const g = layout(true).tiles.map((t) => t.glaze); for (const [w, r] of [[true, true], [false, false], [false, true]] as const) { const t = layout(w, r).tiles; expect(new Set(t.map((x) => x.n)).size).toBe(114); for (const x of t) expect(x.glaze).toBe(g[x.n - 1]); } });
+});
+
+describe('coach marks', () => {
+  const order = ['1:1', '1:2', '2:1', '2:2', '3:1'];
+  it('marks a whole skipped stretch', () => expect(spanMissed({ '1:1': 'heard', '1:2': 'heard', '2:1': 'missed', '3:1': 'heard' }, order)['2:2']).toBe('missed'));
+  it('says nothing about words after the child stopped', () => expect(spanMissed({ '1:1': 'heard', '1:2': 'missed' }, order)['2:1']).toBeUndefined());
+  it('says nothing about a quiet word with no missed word before it', () => expect(spanMissed({ '1:1': 'heard', '2:1': 'heard', '3:1': 'heard' }, order)['1:2']).toBeUndefined());
 });

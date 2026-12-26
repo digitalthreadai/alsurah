@@ -12,8 +12,8 @@ const emptyLog = (): DayLog => ({ learned: 0, revised: 0, right: 0, asked: 0 });
 
 interface AppState {
   profiles: Profile[]; active: string | null; settings: Settings; classes: Classroom[];
-  addProfile(p: Pick<Profile, 'name' | 'glaze' | 'pace' | 'route'> & { memorised?: number[] }): string;
-  editProfile(id: string, patch: Partial<Pick<Profile, 'name' | 'glaze' | 'pace' | 'route'>>): void;
+  addProfile(p: Pick<Profile, 'name' | 'glaze' | 'pace' | 'route' | 'world'> & { memorised?: number[] }): string;
+  editProfile(id: string, patch: Partial<Pick<Profile, 'name' | 'glaze' | 'pace' | 'route' | 'world'>>): void;
   removeProfile(id: string): void;
   select(id: string | null): void;
   gradeAyah(surah: number, ayah: number, grade: Grade): void;

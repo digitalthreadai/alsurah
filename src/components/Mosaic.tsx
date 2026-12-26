@@ -18,7 +18,7 @@ export function Mosaic({ wide, state, onPick, onPeek, names, fromEnd = false, an
   return (
     <svg className={`wall ${animate ? 'fire' : ''} ${className}`} viewBox={`${-o} ${-o} ${width + 2 * o} ${height + 2 * o}`} role={onPick ? 'group' : 'img'} aria-label={label}>
       <defs>
-        <linearGradient id={`${id}s`} x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".42" /><stop offset=".42" stopColor="#fff" stopOpacity=".05" /><stop offset="1" stopColor="#04121f" stopOpacity=".16" /></linearGradient>
+        <linearGradient id={`${id}s`} x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".42" /><stop offset=".42" stopColor="#fff" stopOpacity=".05" /><stop offset="1" stopColor="#241c12" stopOpacity=".16" /></linearGradient>
         <clipPath id={`${id}star`}><path d={STAR} /></clipPath><clipPath id={`${id}cross`}><path d={crossPath} /></clipPath>
       </defs>
       {tiles.map((t) => {
@@ -36,7 +36,7 @@ export function Mosaic({ wide, state, onPick, onPeek, names, fromEnd = false, an
               {done && <><path className="shine" d={d} fill={`url(#${id}s)`} transform="scale(.965)" />
                 {t.star && !names && <path className="shine" d={HATCH} fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="2.5" />}</>}
               {faded && <path className="shine" d={d} fill="var(--plaster)" opacity=".5" transform="scale(.965)" />}
-              {names && <g fill={light ? '#fff' : fill > 0.45 && !done ? '#10253c' : done ? '#10253c' : 'var(--ink)'}>
+              {names && <g fill={light ? '#fff' : fill > 0.45 && !done ? '#2b3440' : done ? '#2b3440' : 'var(--ink)'}>
                 <text className="label-n" y="1" fontSize="27">{t.n}</text>
                 <text className="label-ar" y="22" fontSize={s.ar.replace(/[\u064b-\u065f]/g, '').length > 8 ? 13.5 : 16}>{s.ar.replace(/[\u064b-\u0652]/g, '')}</text>
               </g>}
@@ -52,7 +52,7 @@ export function StarTile({ glaze, children, size = 48, className = '' }: { glaze
   return (
     <span className={`relative inline-grid shrink-0 place-items-center ${className}`} style={{ width: size, height: size }} aria-hidden={children ? undefined : true}>
       <svg viewBox="-72 -72 144 144" className="absolute inset-0" aria-hidden><path d={STAR} fill={`var(--g-${glaze})`} /><path d={HATCH} fill="none" stroke="#fff" strokeOpacity=".35" strokeWidth="3" /></svg>
-      <span className="relative font-display font-semibold" style={{ fontSize: size * 0.36, color: glaze === 'saffron' ? '#10253c' : '#fff' }}>{children}</span>
+      <span className="relative font-display font-semibold" style={{ fontSize: size * 0.36, color: glaze === 'saffron' ? '#2b3440' : '#fff' }}>{children}</span>
     </span>
   );
 }

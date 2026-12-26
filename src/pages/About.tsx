@@ -3,8 +3,8 @@ import { ArrowLeft, AudioLines, BookOpen, Languages, Mic, ShieldCheck, Type } fr
 const S = [
   { icon: BookOpen, h: 'Arabic', p: 'King Fahd Glorious Quran Printing Complex, Uthmanic Hafs v3.0, with its stop signs and page numbers, through the quran.ws text dataset (CC BY 4.0). Shown in the Complex’s own font, unmodified.' },
   { icon: Languages, h: 'English', p: 'Saheeh International, with Abdullah Yusuf Ali as a second choice. Each ayah is shown exactly as published.' },
-  { icon: Type, h: 'Reading help', p: 'A published English-letter guide. It is only a rough aid. Learn the sounds from a reciter or teacher.' },
-  { icon: AudioLines, h: 'Recitation', p: 'Streamed from Quran.com and EveryAyah.com.' },
+  { icon: Type, h: 'Reading help', p: 'A published English-letter guide from alquran.cloud, compared with the Arabic sound by sound. Where the two do not clearly match, it is left out. It is only a rough aid. Learn the sounds from a reciter or teacher.' },
+  { icon: AudioLines, h: 'Recitation', p: 'Streamed from Quran.com and EveryAyah.com. Word highlighting uses timings from Quran.com.' },
   { icon: Mic, h: 'Recitation coach', p: 'Tilawa, an open-source model (MIT) that runs on your device. It was made mostly from adult voices, so it can mishear children, and it does not judge tajweed. A teacher has the final say.' },
   { icon: ShieldCheck, h: 'Privacy', p: 'No accounts, ads or tracking. Names, progress and class lists stay on this device. Voices are never uploaded. Homework and progress links carry their details inside the link, so share them only with people you trust. Audio servers see a normal web request, which includes your IP address.' },
 ];

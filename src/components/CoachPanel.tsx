@@ -17,7 +17,7 @@ export function CoachPanel({ surah, ayahs, onStart, onDone }: { surah: number; a
   const { phase, progress, level, error } = useCoach();
   const from = ayahs[0]!.n, last = ayahs.at(-1)!;
   useEffect(() => () => { void resetCoach(); }, [surah, from, last.n]);
-  const start = async () => { player.stop(); if (await startCoach(surah, from, last.n, last.w.length)) onStart?.(); };
+  const start = async () => { player.stop(); if (await startCoach(surah, from, ayahs.map((a) => a.w.length))) onStart?.(); };
   const stop = async () => { await stopCoach(); onDone?.(); };
   if (phase === 'loading') return <div className="grid justify-items-center gap-3" role="status"><div className="h-3 w-56 overflow-hidden rounded-full bg-[var(--bisque)]"><div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${progress * 100}%` }} /></div><p className="text-sm text-soft">Getting the coach ready, {Math.round(progress * 100)}%</p></div>;
   const listening = phase === 'listening';

@@ -1,13 +1,14 @@
 import { useEffect } from 'react';
 import { Link, NavLink, Outlet, Navigate, useLocation } from 'react-router-dom';
-import { BookOpen, CalendarCheck, Gamepad2, LayoutGrid, Settings } from 'lucide-react';
+import { BookOpen, CalendarCheck, Gamepad2, Settings } from 'lucide-react';
+import { PlaceIcon } from './worlds/icons';
 import { useProfile } from '@/store/app';
 import { player } from '@/lib/audio';
 import { Logo, StarTile } from './Mosaic';
 
 const NAV = [
   { to: '/today', label: 'Today', icon: CalendarCheck }, { to: '/surahs', label: 'Surahs', icon: BookOpen },
-  { to: '/practice', label: 'Practice', icon: Gamepad2 }, { to: '/wall', label: 'My wall', icon: LayoutGrid },
+  { to: '/practice', label: 'Practice', icon: Gamepad2 }, { to: '/wall', label: 'Progress', icon: PlaceIcon },
 ];
 export function Shell() {
   const profile = useProfile(), { pathname } = useLocation();
@@ -29,7 +30,7 @@ export function Shell() {
         <Link to="/" className="flex items-center gap-2 text-xl font-semibold"><Logo size={30} />Al Surah</Link>
         <Link to="/settings" aria-label={`Settings for ${profile.name}`} className="flex items-center gap-1 text-soft"><Settings size={20} /><StarTile glaze={profile.glaze} size={42}>{[...profile.name][0]}</StarTile></Link>
       </header>}
-      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-5xl px-4 py-5 outline-none sm:px-6 md:py-9"><Outlet /></main>
+      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-5xl px-4 py-5 outline-none has-[.world-stage]:max-w-none has-[.world-stage]:p-0 sm:px-6 md:py-9 md:has-[.world-stage]:p-5"><Outlet /></main>
       {!focus && <nav aria-label="Main" className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-line bg-slab pb-[env(safe-area-inset-bottom)] md:hidden">
         {NAV.map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} className={({ isActive }) => `flex min-h-16 flex-col items-center justify-center gap-1 text-[.8rem] font-semibold ${isActive ? 'text-accent' : 'text-soft'}`}>{({ isActive }) => <><span className={`grid h-7 w-14 place-items-center rounded-full ${isActive ? 'bg-accent-wash' : ''}`}><Icon size={22} /></span>{label}</>}</NavLink>)}
       </nav>}
