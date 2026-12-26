@@ -7,6 +7,8 @@ export interface World {
   id: WorldId; name: string; icon: ComponentType<{ size?: number | string; className?: string }>;
   /** How far one surah's light spreads over its surroundings, as a share of the frame height. */
   spread: number;
+  /** How strongly light hangs in the air around it. */
+  glow: number;
   /** A book is rebound from the foot of the spine upward. Lamps and windows simply brighten. */
   rise: boolean;
   /** What one surah is here, for people who cannot see the picture. */
@@ -16,9 +18,9 @@ export interface World {
   onward: 'left' | 'right';
 }
 export const WORLDS: World[] = [
-  { id: 'dome', name: 'Dome', icon: DomeIcon, spread: 0.07, rise: false, piece: 'window of the dome', ink: '#1b1a1c', onward: 'right' },
-  { id: 'lamps', name: 'Lamps', icon: LampIcon, spread: 0.1, rise: false, piece: 'lamp in the courtyard', ink: '#161923', onward: 'left' },
-  { id: 'library', name: 'Library', icon: BookIcon, spread: 0.05, rise: true, piece: 'book in the library', ink: '#241a13', onward: 'right' },
+  { id: 'dome', name: 'Dome', icon: DomeIcon, spread: 0.05, glow: 0.35, rise: false, piece: 'window of the dome', ink: '#1b1a1c', onward: 'right' },
+  { id: 'lamps', name: 'Lamps', icon: LampIcon, spread: 0.05, glow: 0.6, rise: false, piece: 'lamp in the courtyard', ink: '#161923', onward: 'left' },
+  { id: 'library', name: 'Library', icon: BookIcon, spread: 0.05, glow: 0, rise: true, piece: 'book in the library', ink: '#241a13', onward: 'right' },
 ];
 export const worldOf = (id: string | undefined): World => WORLDS.find((w) => w.id === id) ?? WORLDS[0]!;
 
