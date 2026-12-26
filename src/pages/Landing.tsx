@@ -54,7 +54,7 @@ function Hero({ go, keep, hasClass }: { go: string; keep: boolean; hasClass: boo
   const lights = useMemo(() => { const on = new Set(CHILD_PATH.slice(0, lit)); return Array.from({ length: 115 }, (_, n) => ({ fill: on.has(n) ? 1 : 0, faded: false, isNew: false })); }, [lit]);
   return (
     <section className="relative h-[100svh] min-h-[38rem] overflow-hidden text-white" style={{ background: world.ink }}>
-      {able && failed !== id ? <WorldView world={world} lights={lights} onFail={() => setFailed(id)} label={`Every surah is a ${world.piece}, and lights up when it is memorized`} /> : <picture><source media="(max-aspect-ratio: 9/10)" srcSet={asset(id, 'tall', 'lit')} /><img src={asset(id, 'wide', 'lit')} alt="" className="absolute inset-0 h-full w-full object-cover" /></picture>}
+      {able && failed !== id ? <WorldView cover world={world} lights={lights} onFail={() => setFailed(id)} label={`Every surah is a ${world.piece}, and lights up when it is memorized`} /> : <picture><source media="(max-aspect-ratio: 9/10)" srcSet={asset(id, 'tall', 'lit')} /><img src={asset(id, 'wide', 'lit')} alt="" className="absolute inset-0 h-full w-full object-cover" /></picture>}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#14110f]/65 to-transparent" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#14110f]/92 via-[#14110f]/62 to-transparent pb-7 pt-40 sm:pb-12">
         <div className="pointer-events-auto mx-auto flex max-w-7xl flex-col gap-6 px-5 sm:px-8 lg:flex-row lg:items-end lg:justify-between">

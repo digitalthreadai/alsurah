@@ -67,7 +67,7 @@ export class Engine {
   private cam = { x: 0.5, y: 0.5, z: 1 }; private aim = { x: 0.5, y: 0.5, z: 1 }; private hold = { n: 0, k: 0 }; private moving = true;
   // Without a graphics chip the processor draws every dot, which can leave no time for taps. Such devices get lighter pictures, further apart, and rest when nothing changes.
   private perDot = 0; private lean = false; private gap = 28; private late = 0; private sharp = false; private timer = 0;
-  constructor(private canvas: HTMLCanvasElement, private world: World, private shape: Shape, private still: boolean, private onLost: () => void) {
+  constructor(private canvas: HTMLCanvasElement, private world: World, private shape: Shape, private still: boolean, private onLost: () => void, private cover = false) {
     const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' }); if (!gl) throw new Error('no webgl2'); this.gl = gl;
     canvas.addEventListener('webglcontextlost', this.lost);
   }
@@ -128,10 +128,10 @@ export class Engine {
     let best: number | null = null, near = (26 / r.height) * sy; for (let n = 1; n <= 114; n++) { const s = this.plan.spots[n]!, dx = Math.max(0, Math.abs(x - s[0]) - s[2]) * (W / H), dy = Math.max(0, Math.abs(y - s[1]) - s[3]), d = Math.hypot(dx, dy); if (d < near) { near = d; best = n; } } return best;
   }
   private get mapW() { return this.plan.width; }
-  /** Fill the screen, but never crop a surah: past that point the edges fall into shadow. */
+  /** Fill the screen, but never crop a surah: past that point the edges fall into shadow. As a backdrop it always fills. */
   private view() {
     const { width: W, height: H } = this.plan, screen = this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight), plate = W / H, safeX = this.shape === 'tall' ? 0.92 : 0.9, safeY = 0.88;
-    let sx = 1, sy = 1; if (screen < plate) sx = screen / plate; else sy = plate / screen; const grow = Math.max(1, safeX / sx, safeY / sy); return { sx: (sx * grow) / this.cam.z, sy: (sy * grow) / this.cam.z };
+    let sx = 1, sy = 1; if (screen < plate) sx = screen / plate; else sy = plate / screen; const grow = this.cover ? 1 : Math.max(1, safeX / sx, safeY / sy); return { sx: (sx * grow) / this.cam.z, sy: (sy * grow) / this.cam.z };
   }
   private wake = () => { this.sharp = false; if (!this.raf && !this.timer && !this.dead && this.ready && !document.hidden) { this.last = performance.now(); this.raf = requestAnimationFrame(this.frame); } };
   private frame = (now: number) => {

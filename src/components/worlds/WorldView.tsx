@@ -4,9 +4,9 @@ import type { World } from './data';
 import { asset } from './data';
 import { Engine, type Light } from './engine';
 
-interface Props { world: World; lights: Light[]; focus?: number | null; onPick?: (n: number | null) => void; onFail?: () => void; label: string; className?: string }
+interface Props { world: World; lights: Light[]; focus?: number | null; onPick?: (n: number | null) => void; onFail?: () => void; label: string; className?: string; /** A backdrop: fill the space, even if some surahs fall outside it. */ cover?: boolean }
 /** One of the three places, lit by whatever has been learned so far. */
-export function WorldView({ world, lights, focus = null, onPick, onFail, label, className = '' }: Props) {
+export function WorldView({ world, lights, focus = null, onPick, onFail, label, className = '', cover = false }: Props) {
   const box = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), engine = useRef<Engine | null>(null), latest = useRef({ lights, focus, onFail }), still = !!useReducedMotion();
   const [shape, setShape] = useState<'tall' | 'wide' | null>(null), [ready, setReady] = useState(false);
   latest.current = { lights, focus, onFail };
@@ -16,10 +16,10 @@ export function WorldView({ world, lights, focus = null, onPick, onFail, label, 
   }, []);
   useEffect(() => {
     if (!shape) return; let live = true; setReady(false); let e: Engine;
-    try { e = new Engine(canvas.current!, world, shape, still, () => live && latest.current.onFail?.()); } catch { latest.current.onFail?.(); return; }
+    try { e = new Engine(canvas.current!, world, shape, still, () => live && latest.current.onFail?.(), cover); } catch { latest.current.onFail?.(); return; }
     e.load(latest.current.lights).then(() => { if (!live) return; engine.current = e; e.set(latest.current.lights); e.focus(latest.current.focus); setReady(true); }).catch(() => { if (live) latest.current.onFail?.(); });
     return () => { live = false; engine.current = null; e.stop(); };
-  }, [world, shape, still]);
+  }, [world, shape, still, cover]);
   useEffect(() => engine.current?.set(lights), [lights]);
   useEffect(() => engine.current?.focus(focus), [focus]);
   return (
