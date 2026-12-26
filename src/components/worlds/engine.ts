@@ -13,7 +13,7 @@ const FRAG = `#version 300 es
 precision highp float; precision highp sampler2D;
 in vec2 v; out vec4 o;
 uniform sampler2D night, lit, ids, spill, state;
-uniform vec2 scale, centre, plate; uniform float time, rise, motion, glow; uniform vec3 pick; uniform vec2 pickR; uniform vec4 fresh[3]; uniform vec3 ink;
+uniform vec2 scale, centre, plate; uniform float time, rise, motion, glow, gain; uniform vec3 pick; uniform vec2 pickR; uniform vec4 fresh[3]; uniform vec3 ink;
 vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 // x: how much of the learned picture shows here, y: 1 on a surah, z: 1 on water
@@ -40,7 +40,7 @@ void main(){
   float around = texture(spill, uv).r;
   vec3 c0 = at(q, uv), c1 = at(q + ivec2(1, 0), uv), c2 = at(q + ivec2(0, 1), uv), c3 = at(q + ivec2(1, 1), uv);
   float m = mix(mix(c0.y > .5 ? c0.x : around, c1.y > .5 ? c1.x : around, f.x), mix(c2.y > .5 ? c2.x : around, c3.y > .5 ? c3.x : around, f.x), f.y);
-  vec3 col = mix(lin(texture(night, uv).rgb), lin(texture(lit, uv).rgb), clamp(m, 0., 1.12));
+  vec3 col = mix(lin(texture(night, uv).rgb), lin(texture(lit, uv).rgb), clamp(m * gain, 0., 1.6));
   // Light spreading in the air around lit glass, taken from a blurred copy of the learned picture.
   if (glow > 0.) for (int i = 0; i < 2; i++) { float l = i == 0 ? 3.6 : 5.4; col += glow * (i == 0 ? .6 : 1.) * around * max(lin(textureLod(lit, uv, l).rgb) - lin(textureLod(night, uv, l).rgb), 0.) * vec3(1., .86, .66); }
   float asp = plate.x / plate.y;
@@ -84,7 +84,7 @@ export class Engine {
     tex(2, 'ids', gl.NEAREST, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, ids.width, ids.height, 0, gl.RED, gl.UNSIGNED_BYTE, this.map));
     this.spillTex = tex(3, 'spill', gl.LINEAR, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, LW, LH, 0, gl.RED, gl.UNSIGNED_BYTE, this.spill));
     this.stateTex = tex(4, 'state', gl.NEAREST, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 115, 2, 0, gl.RGBA, gl.FLOAT, this.state));
-    gl.uniform2f(this.u('plate'), ids.width, ids.height); gl.uniform1f(this.u('rise'), world.rise ? 1 : 0); gl.uniform1f(this.u('glow'), world.glow); gl.uniform1f(this.u('motion'), this.still ? 0 : 1);
+    gl.uniform2f(this.u('plate'), ids.width, ids.height); gl.uniform1f(this.u('rise'), world.rise ? 1 : 0); gl.uniform1f(this.u('glow'), world.glow); gl.uniform1f(this.u('gain'), world.gain); gl.uniform1f(this.u('motion'), this.still ? 0 : 1);
     const ink = [1, 3, 5].map((i) => parseInt(world.ink.slice(i, i + 2), 16) / 255); gl.uniform3f(this.u('ink'), ink[0]!, ink[1]!, ink[2]!);
     this.weights(); this.lights = lights; this.ready = true; this.start = performance.now(); await wait(0); this.canvas.dataset.ready = 'true'; Object.assign(this.canvas, { hit: (x: number, y: number) => this.hit(x, y) }); document.addEventListener('visibilitychange', this.wake); this.wake();
   }

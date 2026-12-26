@@ -40,7 +40,7 @@ export default function Wall() {
   </>;
   const card = s && <div className="flex items-center gap-4"><GlazeTile n={s.n} size={72} to={lights[s.n]!.fill} from={lights[s.n]!.fill} /><div className="min-w-0 flex-1"><p className="flex items-baseline justify-between gap-3"><b className="truncate text-2xl font-semibold">{s.en}</b><span className="arabic-name shrink-0 text-2xl">{s.ar}</span></p><p className="truncate text-soft">{s.meaning}</p><div className="mt-2 flex items-center gap-3"><span className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--bisque-line)]"><motion.span className="block h-full rounded-full bg-accent" initial={{ width: 0 }} animate={{ width: `${lights[s.n]!.fill * 100}%` }} transition={{ duration: 0.7 }} /></span><span className="text-sm font-semibold tabular-nums">{learnedAyahs(p, s.n)}/{s.ayahs}</span></div></div></div>;
 
-  if (able && !p.world) return <div className="grid gap-6"><h1 className="text-3xl sm:text-4xl">Choose your place</h1><WorldPicker onPick={choose} onTiles={() => choose('tiles')} /></div>;
+  if (able && !p.world) return <div className="grid gap-6"><h1 className="text-3xl sm:text-4xl">Choose your place</h1><WorldPicker big onPick={choose} onTiles={() => choose('tiles')} /></div>;
   if (tiles) return (
     <div className="grid gap-6">
       <div className="flex items-center justify-between gap-2"><h1 className="text-3xl sm:text-4xl">Progress</h1><div className="flex gap-2">{able && <button className="btn-icon bg-accent-wash text-accent" aria-label="Change the place" onClick={() => setChoosing(true)}><Images size={22} /></button>}<button className="btn btn-soft" onClick={() => setShare(true)}><Share2 size={20} />Share</button></div></div>
